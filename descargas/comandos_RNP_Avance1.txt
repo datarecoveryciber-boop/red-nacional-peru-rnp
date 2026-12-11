@@ -1,0 +1,941 @@
+! ===== LIM-CR01 (Lima) =====
+configure terminal
+hostname LIM-CR01
+mpls label protocol ldp
+interface Loopback0
+ description Router-ID / LDP / BGP LIM-CR01
+ ip address 10.255.0.1 255.255.255.255
+ ip router isis RNP
+interface FastEthernet0/0
+ description Core Lima-Trujillo a 100G 560km Costa: Panamericana Norte via Huacho-Chimbote
+ ip address 10.0.0.1 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 56 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet0/1
+ description Core Lima-Trujillo b 100G 720km Sierra: via Pativilca-Huaraz-Callejon de Huaylas
+ ip address 10.0.0.5 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 72 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet1/0
+ description Core Lima-Huancayo a 100G 300km Carretera Central (La Oroya)
+ ip address 10.0.0.37 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 30 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet1/1
+ description Core Lima-Huancayo b 100G 410km Canete-Lunahuana-Yauyos
+ ip address 10.0.0.41 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 41 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet2/0
+ description Core Lima-Arequipa 100G 1010km Panamericana Sur via Canete-Ica-Nazca
+ ip address 10.0.0.49 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 101 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet2/1
+ description Lambda expres Lima-Chiclayo 100G (bypass optico en Trujillo)
+ ip address 10.0.0.69 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 77 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet3/0
+ description Lima-PoP Lurin 100G
+ ip address 10.0.0.73 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 10 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet3/1
+ description Uplink 1 10G Agregacion Lima-Core Lima
+ ip address 10.0.4.106 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 20 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet4/0
+ description Uplink 1 10G Agregacion Ica-Core Lima (Panamericana Norte)
+ ip address 10.0.4.74 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 40 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+router isis RNP
+ net 49.0001.0102.5500.0001.00
+ is-type level-2-only
+ metric-style wide
+ log-adjacency-changes
+ passive-interface Loopback0
+mpls ldp router-id Loopback0 force
+router bgp 64500
+ bgp router-id 10.255.0.1
+ bgp cluster-id 10.255.255.1
+ no bgp default ipv4-unicast
+ neighbor 10.255.0.20 remote-as 64500
+ neighbor 10.255.0.20 update-source Loopback0
+ neighbor 10.255.0.21 remote-as 64500
+ neighbor 10.255.0.21 update-source Loopback0
+ neighbor 10.255.16.130 remote-as 64500
+ neighbor 10.255.16.130 update-source Loopback0
+ neighbor 10.255.0.9 remote-as 64500
+ neighbor 10.255.0.9 update-source Loopback0
+ address-family ipv4
+  neighbor 10.255.0.20 activate
+  neighbor 10.255.0.20 route-reflector-client
+  neighbor 10.255.0.21 activate
+  neighbor 10.255.0.21 route-reflector-client
+  neighbor 10.255.16.130 activate
+  neighbor 10.255.16.130 route-reflector-client
+  neighbor 10.255.0.9 activate
+ exit-address-family
+end
+write memory
+
+! ===== TRU-CR01 (Trujillo) =====
+configure terminal
+hostname TRU-CR01
+mpls label protocol ldp
+interface Loopback0
+ description Router-ID / LDP / BGP TRU-CR01
+ ip address 10.255.0.2 255.255.255.255
+ ip router isis RNP
+interface FastEthernet0/0
+ description Core Lima-Trujillo a 100G 560km Costa: Panamericana Norte via Huacho-Chimbote
+ ip address 10.0.0.2 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 56 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet0/1
+ description Core Lima-Trujillo b 100G 720km Sierra: via Pativilca-Huaraz-Callejon de Huaylas
+ ip address 10.0.0.6 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 72 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet1/0
+ description Core Trujillo-Chiclayo 100G 210km Panamericana Norte
+ ip address 10.0.0.9 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 21 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet1/1
+ description Core Trujillo-Cajamarca 100G 360km Sierra: Otuzco-Huamachuco-Cajabamba
+ ip address 10.0.0.13 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 36 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+router isis RNP
+ net 49.0001.0102.5500.0002.00
+ is-type level-2-only
+ metric-style wide
+ log-adjacency-changes
+ passive-interface Loopback0
+mpls ldp router-id Loopback0 force
+end
+write memory
+
+! ===== CIX-CR01 (Chiclayo) =====
+configure terminal
+hostname CIX-CR01
+mpls label protocol ldp
+interface Loopback0
+ description Router-ID / LDP / BGP CIX-CR01
+ ip address 10.255.0.3 255.255.255.255
+ ip router isis RNP
+interface FastEthernet0/0
+ description Core Trujillo-Chiclayo 100G 210km Panamericana Norte
+ ip address 10.0.0.10 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 21 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet0/1
+ description Core Chiclayo-Piura 100G 210km Panamericana Norte
+ ip address 10.0.0.17 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 21 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet1/0
+ description Core Chiclayo-Tarapoto 100G 690km Olmos-Jaen-Moyobamba
+ ip address 10.0.0.21 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 69 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet1/1
+ description Lambda expres Lima-Chiclayo 100G (bypass optico en Trujillo)
+ ip address 10.0.0.70 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 77 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+router isis RNP
+ net 49.0001.0102.5500.0003.00
+ is-type level-2-only
+ metric-style wide
+ log-adjacency-changes
+ passive-interface Loopback0
+mpls ldp router-id Loopback0 force
+end
+write memory
+
+! ===== PIU-CR01 (Piura) =====
+configure terminal
+hostname PIU-CR01
+mpls label protocol ldp
+interface Loopback0
+ description Router-ID / LDP / BGP PIU-CR01
+ ip address 10.255.0.4 255.255.255.255
+ ip router isis RNP
+interface FastEthernet0/0
+ description Core Chiclayo-Piura 100G 210km Panamericana Norte
+ ip address 10.0.0.18 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 21 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet0/1
+ description Core Piura-Tarapoto 100G 790km Huancabamba-Jaen-Bagua (nueva traza)
+ ip address 10.0.0.29 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 79 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet1/0
+ description Piura-PoP Mancora 100G (cable SAm-1)
+ ip address 10.0.0.77 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 20 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+router isis RNP
+ net 49.0001.0102.5500.0004.00
+ is-type level-2-only
+ metric-style wide
+ log-adjacency-changes
+ passive-interface Loopback0
+mpls ldp router-id Loopback0 force
+end
+write memory
+
+! ===== CAJ-CR01 (Cajamarca) =====
+configure terminal
+hostname CAJ-CR01
+mpls label protocol ldp
+interface Loopback0
+ description Router-ID / LDP / BGP CAJ-CR01
+ ip address 10.255.0.5 255.255.255.255
+ ip router isis RNP
+interface FastEthernet0/0
+ description Core Trujillo-Cajamarca 100G 360km Sierra: Otuzco-Huamachuco-Cajabamba
+ ip address 10.0.0.14 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 36 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet0/1
+ description Core Cajamarca-Tarapoto 100G 640km Celendin-Chachapoyas-Moyobamba
+ ip address 10.0.0.25 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 64 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+router isis RNP
+ net 49.0001.0102.5500.0005.00
+ is-type level-2-only
+ metric-style wide
+ log-adjacency-changes
+ passive-interface Loopback0
+mpls ldp router-id Loopback0 force
+end
+write memory
+
+! ===== TPP-CR01 (Tarapoto) =====
+configure terminal
+hostname TPP-CR01
+mpls label protocol ldp
+interface Loopback0
+ description Router-ID / LDP / BGP TPP-CR01
+ ip address 10.255.0.6 255.255.255.255
+ ip router isis RNP
+interface FastEthernet0/0
+ description Core Chiclayo-Tarapoto 100G 690km Olmos-Jaen-Moyobamba
+ ip address 10.0.0.22 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 69 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet0/1
+ description Core Cajamarca-Tarapoto 100G 640km Celendin-Chachapoyas-Moyobamba
+ ip address 10.0.0.26 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 64 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet1/0
+ description Core Piura-Tarapoto 100G 790km Huancabamba-Jaen-Bagua (nueva traza)
+ ip address 10.0.0.30 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 79 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet1/1
+ description Core Tarapoto-Huancayo 100G 960km Juanjui-Tocache-Tingo Maria-Huanuco-Cerro de P
+ ip address 10.0.0.33 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 96 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+router isis RNP
+ net 49.0001.0102.5500.0006.00
+ is-type level-2-only
+ metric-style wide
+ log-adjacency-changes
+ passive-interface Loopback0
+mpls ldp router-id Loopback0 force
+end
+write memory
+
+! ===== HYO-CR01 (Huancayo) =====
+configure terminal
+hostname HYO-CR01
+mpls label protocol ldp
+interface Loopback0
+ description Router-ID / LDP / BGP HYO-CR01
+ ip address 10.255.0.7 255.255.255.255
+ ip router isis RNP
+interface FastEthernet0/0
+ description Core Tarapoto-Huancayo 100G 960km Juanjui-Tocache-Tingo Maria-Huanuco-Cerro de P
+ ip address 10.0.0.34 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 96 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet0/1
+ description Core Lima-Huancayo a 100G 300km Carretera Central (La Oroya)
+ ip address 10.0.0.38 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 30 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet1/0
+ description Core Lima-Huancayo b 100G 410km Canete-Lunahuana-Yauyos
+ ip address 10.0.0.42 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 41 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet1/1
+ description Core Huancayo-Cusco 100G 830km Ayacucho-Andahuaylas-Abancay
+ ip address 10.0.0.45 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 83 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet2/0
+ description Uplink 2 10G Agregacion Lima-Core Huancayo (Carretera Central)
+ ip address 10.0.4.110 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 40 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+router isis RNP
+ net 49.0001.0102.5500.0007.00
+ is-type level-2-only
+ metric-style wide
+ log-adjacency-changes
+ passive-interface Loopback0
+mpls ldp router-id Loopback0 force
+end
+write memory
+
+! ===== CUZ-CR01 (Cusco) =====
+configure terminal
+hostname CUZ-CR01
+mpls label protocol ldp
+interface Loopback0
+ description Router-ID / LDP / BGP CUZ-CR01
+ ip address 10.255.0.8 255.255.255.255
+ ip router isis RNP
+interface FastEthernet0/0
+ description Core Huancayo-Cusco 100G 830km Ayacucho-Andahuaylas-Abancay
+ ip address 10.0.0.46 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 83 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet0/1
+ description Core Arequipa-Cusco a 100G 520km Via Juliaca-Sicuani
+ ip address 10.0.0.54 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 52 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet1/0
+ description Core Arequipa-Cusco b 100G 490km Via Espinar-Yauri
+ ip address 10.0.0.58 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 49 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet1/1
+ description Core Cusco-Puno 100G 390km Sicuani-Juliaca
+ ip address 10.0.0.65 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 39 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+router isis RNP
+ net 49.0001.0102.5500.0008.00
+ is-type level-2-only
+ metric-style wide
+ log-adjacency-changes
+ passive-interface Loopback0
+mpls ldp router-id Loopback0 force
+end
+write memory
+
+! ===== AQP-CR01 (Arequipa) =====
+configure terminal
+hostname AQP-CR01
+mpls label protocol ldp
+interface Loopback0
+ description Router-ID / LDP / BGP AQP-CR01
+ ip address 10.255.0.9 255.255.255.255
+ ip router isis RNP
+interface FastEthernet0/0
+ description Core Lima-Arequipa 100G 1010km Panamericana Sur via Canete-Ica-Nazca
+ ip address 10.0.0.50 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 101 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet0/1
+ description Core Arequipa-Cusco a 100G 520km Via Juliaca-Sicuani
+ ip address 10.0.0.53 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 52 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet1/0
+ description Core Arequipa-Cusco b 100G 490km Via Espinar-Yauri
+ ip address 10.0.0.57 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 49 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet1/1
+ description Core Arequipa-Puno 100G 520km Moquegua-carretera Binacional-Ilave
+ ip address 10.0.0.61 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 52 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet2/0
+ description Uplink 2 10G Agregacion Ica-Core Arequipa (Panamericana Sur)
+ ip address 10.0.4.78 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 80 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+router isis RNP
+ net 49.0001.0102.5500.0009.00
+ is-type level-2-only
+ metric-style wide
+ log-adjacency-changes
+ passive-interface Loopback0
+mpls ldp router-id Loopback0 force
+router bgp 64500
+ bgp router-id 10.255.0.9
+ bgp cluster-id 10.255.255.1
+ no bgp default ipv4-unicast
+ neighbor 10.255.0.20 remote-as 64500
+ neighbor 10.255.0.20 update-source Loopback0
+ neighbor 10.255.0.21 remote-as 64500
+ neighbor 10.255.0.21 update-source Loopback0
+ neighbor 10.255.16.130 remote-as 64500
+ neighbor 10.255.16.130 update-source Loopback0
+ neighbor 10.255.0.1 remote-as 64500
+ neighbor 10.255.0.1 update-source Loopback0
+ address-family ipv4
+  neighbor 10.255.0.20 activate
+  neighbor 10.255.0.20 route-reflector-client
+  neighbor 10.255.0.21 activate
+  neighbor 10.255.0.21 route-reflector-client
+  neighbor 10.255.16.130 activate
+  neighbor 10.255.16.130 route-reflector-client
+  neighbor 10.255.0.1 activate
+ exit-address-family
+end
+write memory
+
+! ===== PUN-CR01 (Puno) =====
+configure terminal
+hostname PUN-CR01
+mpls label protocol ldp
+interface Loopback0
+ description Router-ID / LDP / BGP PUN-CR01
+ ip address 10.255.0.10 255.255.255.255
+ ip router isis RNP
+interface FastEthernet0/0
+ description Core Arequipa-Puno 100G 520km Moquegua-carretera Binacional-Ilave
+ ip address 10.0.0.62 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 52 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet0/1
+ description Core Cusco-Puno 100G 390km Sicuani-Juliaca
+ ip address 10.0.0.66 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 39 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+router isis RNP
+ net 49.0001.0102.5500.0010.00
+ is-type level-2-only
+ metric-style wide
+ log-adjacency-changes
+ passive-interface Loopback0
+mpls ldp router-id Loopback0 force
+end
+write memory
+
+! ===== LUR-IGW01 (Lurín) =====
+configure terminal
+hostname LUR-IGW01
+mpls label protocol ldp
+interface Loopback0
+ description Router-ID / LDP / BGP LUR-IGW01
+ ip address 10.255.0.20 255.255.255.255
+ ip router isis RNP
+interface FastEthernet0/0
+ description Lima-PoP Lurin 100G
+ ip address 10.0.0.74 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 10 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet0/1
+ description eBGP Upstream internacional AS65010
+ ip address 203.0.113.1 255.255.255.252
+ duplex auto
+ speed auto
+ no shutdown
+router isis RNP
+ net 49.0001.0102.5500.0020.00
+ is-type level-2-only
+ metric-style wide
+ log-adjacency-changes
+ passive-interface Loopback0
+mpls ldp router-id Loopback0 force
+router bgp 64500
+ bgp router-id 10.255.0.20
+ no bgp default ipv4-unicast
+ neighbor 10.255.0.1 remote-as 64500
+ neighbor 10.255.0.1 update-source Loopback0
+ neighbor 10.255.0.9 remote-as 64500
+ neighbor 10.255.0.9 update-source Loopback0
+ neighbor 203.0.113.2 remote-as 65010
+ neighbor 203.0.113.2 description Upstream-internacional
+ address-family ipv4
+  neighbor 10.255.0.1 activate
+  neighbor 10.255.0.1 next-hop-self
+  neighbor 10.255.0.9 activate
+  neighbor 10.255.0.9 next-hop-self
+  neighbor 203.0.113.2 activate
+  neighbor 203.0.113.2 prefix-list PL-RNP-OUT out
+  neighbor 203.0.113.2 route-map RM-ISP-IN in
+  neighbor 203.0.113.2 route-map RM-ISP-OUT out
+  aggregate-address 198.51.100.0 255.255.255.0 summary-only
+ exit-address-family
+ip prefix-list PL-RNP-OUT seq 10 permit 198.51.100.0/24
+route-map RM-ISP-IN permit 10
+ set local-preference 200
+route-map RM-ISP-OUT permit 10
+end
+write memory
+
+! ===== MAN-IGW01 (Máncora) =====
+configure terminal
+hostname MAN-IGW01
+mpls label protocol ldp
+interface Loopback0
+ description Router-ID / LDP / BGP MAN-IGW01
+ ip address 10.255.0.21 255.255.255.255
+ ip router isis RNP
+interface FastEthernet0/0
+ description Piura-PoP Mancora 100G (cable SAm-1)
+ ip address 10.0.0.78 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 20 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet0/1
+ description eBGP Upstream internacional AS65010
+ ip address 203.0.113.5 255.255.255.252
+ duplex auto
+ speed auto
+ no shutdown
+router isis RNP
+ net 49.0001.0102.5500.0021.00
+ is-type level-2-only
+ metric-style wide
+ log-adjacency-changes
+ passive-interface Loopback0
+mpls ldp router-id Loopback0 force
+router bgp 64500
+ bgp router-id 10.255.0.21
+ no bgp default ipv4-unicast
+ neighbor 10.255.0.1 remote-as 64500
+ neighbor 10.255.0.1 update-source Loopback0
+ neighbor 10.255.0.9 remote-as 64500
+ neighbor 10.255.0.9 update-source Loopback0
+ neighbor 203.0.113.6 remote-as 65010
+ neighbor 203.0.113.6 description Upstream-internacional
+ address-family ipv4
+  neighbor 10.255.0.1 activate
+  neighbor 10.255.0.1 next-hop-self
+  neighbor 10.255.0.9 activate
+  neighbor 10.255.0.9 next-hop-self
+  neighbor 203.0.113.6 activate
+  neighbor 203.0.113.6 prefix-list PL-RNP-OUT out
+  neighbor 203.0.113.6 route-map RM-ISP-IN in
+  neighbor 203.0.113.6 route-map RM-ISP-OUT out
+  aggregate-address 198.51.100.0 255.255.255.0 summary-only
+ exit-address-family
+ip prefix-list PL-RNP-OUT seq 10 permit 198.51.100.0/24
+route-map RM-ISP-IN permit 10
+ set local-preference 100
+route-map RM-ISP-OUT permit 10
+ set as-path prepend 64500 64500
+end
+write memory
+
+! ===== ISP-UPSTREAM (Lurín) =====
+configure terminal
+hostname ISP-UPSTREAM
+interface Loopback0
+ description Simula Internet (destino de prueba)
+ ip address 8.8.8.8 255.255.255.255
+interface FastEthernet0/0
+ description eBGP RNP AS64500 via LUR-IGW01
+ ip address 203.0.113.2 255.255.255.252
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet0/1
+ description eBGP RNP AS64500 via MAN-IGW01
+ ip address 203.0.113.6 255.255.255.252
+ duplex auto
+ speed auto
+ no shutdown
+router bgp 65010
+ bgp router-id 8.8.8.8
+ neighbor 203.0.113.1 remote-as 64500
+ neighbor 203.0.113.5 remote-as 64500
+ network 8.8.8.8 mask 255.255.255.255
+end
+write memory
+
+! ===== LIM-AG01 (Lima) =====
+configure terminal
+hostname LIM-AG01
+mpls label protocol ldp
+interface Loopback0
+ description Router-ID / LDP / BGP LIM-AG01
+ ip address 10.255.1.14 255.255.255.255
+ ip router isis RNP
+interface FastEthernet0/0
+ description Uplink 1 10G Agregacion Lima-Core Lima
+ ip address 10.0.4.105 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 20 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet0/1
+ description Uplink 2 10G Agregacion Lima-Core Huancayo (Carretera Central)
+ ip address 10.0.4.109 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 40 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet1/0
+ description Uplink 1 10G Distribucion Canete-Agregacion Lima
+ ip address 10.0.12.10 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 20 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+router isis RNP
+ net 49.0001.0102.5500.1014.00
+ is-type level-2-only
+ metric-style wide
+ log-adjacency-changes
+ passive-interface Loopback0
+mpls ldp router-id Loopback0 force
+end
+write memory
+
+! ===== ICA-AG01 (Ica) =====
+configure terminal
+hostname ICA-AG01
+mpls label protocol ldp
+interface Loopback0
+ description Router-ID / LDP / BGP ICA-AG01
+ ip address 10.255.1.10 255.255.255.255
+ ip router isis RNP
+interface FastEthernet0/0
+ description Uplink 1 10G Agregacion Ica-Core Lima (Panamericana Norte)
+ ip address 10.0.4.73 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 40 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet0/1
+ description Uplink 2 10G Agregacion Ica-Core Arequipa (Panamericana Sur)
+ ip address 10.0.4.77 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 80 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet1/0
+ description Uplink 2 10G Distribucion Canete-Agregacion Ica
+ ip address 10.0.12.14 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 20 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+router isis RNP
+ net 49.0001.0102.5500.1010.00
+ is-type level-2-only
+ metric-style wide
+ log-adjacency-changes
+ passive-interface Loopback0
+mpls ldp router-id Loopback0 force
+end
+write memory
+
+! ===== CAN-DS01 (Cañete) =====
+configure terminal
+hostname CAN-DS01
+mpls label protocol ldp
+interface Loopback0
+ description Router-ID / LDP / BGP CAN-DS01
+ ip address 10.255.16.130 255.255.255.255
+ ip router isis RNP
+interface FastEthernet0/0
+ description Uplink 1 10G Distribucion Canete-Agregacion Lima
+ ip address 10.0.12.9 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 20 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet0/1
+ description Uplink 2 10G Distribucion Canete-Agregacion Ica
+ ip address 10.0.12.13 255.255.255.252
+ ip router isis RNP
+ isis network point-to-point
+ isis metric 20 level-2
+ mpls ip
+ duplex auto
+ speed auto
+ no shutdown
+interface FastEthernet1/0
+ description LAN usuarios PC-CANETE
+ ip address 198.51.100.1 255.255.255.128
+ duplex auto
+ speed auto
+ no shutdown
+router isis RNP
+ net 49.0001.0102.5501.6130.00
+ is-type level-2-only
+ metric-style wide
+ log-adjacency-changes
+ passive-interface Loopback0
+ passive-interface FastEthernet1/0
+mpls ldp router-id Loopback0 force
+router bgp 64500
+ bgp router-id 10.255.16.130
+ no bgp default ipv4-unicast
+ neighbor 10.255.0.1 remote-as 64500
+ neighbor 10.255.0.1 update-source Loopback0
+ neighbor 10.255.0.9 remote-as 64500
+ neighbor 10.255.0.9 update-source Loopback0
+ address-family ipv4
+  neighbor 10.255.0.1 activate
+  neighbor 10.255.0.9 activate
+  network 198.51.100.0 mask 255.255.255.128
+ exit-address-family
+end
+write memory
+
+! ===== PCs (VPCS) =====
+PC-CANETE: ip 198.51.100.10 198.51.100.1 25
+save

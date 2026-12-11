@@ -1,0 +1,11 @@
+﻿nodo,hostname,loopback,saltos_a_lima,justificacion
+Lima,LIM-CR01,10.255.0.1,0,"Obligatorio. Nodo central: NOC, mayor demanda, NAP Perú y salida internacional principal en Lurín"
+Trujillo,TRU-CR01,10.255.0.2,1,Hub de la costa norte; une Lima con el norte por dos rutas (costa vía Huacho y sierra vía Huaraz)
+Chiclayo,CIX-CR01,10.255.0.3,1,Cruce de la Panamericana y la vía Olmos–Jaén hacia el nororiente; recibe la lambda exprés desde Lima
+Piura,PIU-CR01,10.255.0.4,2,Región muy poblada y frontera con Ecuador; respaldo de Internet por el cable SAm-1 en Máncora
+Cajamarca,CAJ-CR01,10.255.0.5,2,Obligatorio. Sierra norte y minería; ruta andina alterna entre Trujillo y Tarapoto
+Tarapoto,TPP-CR01,10.255.0.6,2,"Principal ciudad de San Martín; puerta a la Amazonía norte (Moyobamba, Chachapoyas, Yurimaguas)"
+Huancayo,HYO-CR01,10.255.0.7,1,"Obligatorio. Centro andino; une Lima con la selva central (Huánuco, Pucallpa) y con el sur (Ayacucho, Cusco)"
+Cusco,CUZ-CR01,10.255.0.8,2,Sur andino y turismo; acceso a Apurímac y Madre de Dios
+Arequipa,AQP-CR01,10.255.0.9,1,"Segunda ciudad del país; hub del sur (Moquegua, Tacna); NOC alterno y segundo route reflector"
+Puno,PUN-CR01,10.255.0.10,2,Obligatorio. Altiplano (3 827 m s. n. m.); frontera con Bolivia; cierra el anillo sur

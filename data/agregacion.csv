@@ -1,0 +1,23 @@
+﻿n,capital,departamento,core_1,core_2,rutas_diversas,loopback_1,loopback_2,subida_1,subida_2,detalle
+1,Chachapoyas,AMAZONAS,Tarapoto,Cajamarca,si,10.255.1.1,10.255.2.1,10.0.4.0/30,10.0.4.4/30,Vía Pedro Ruiz–Moyobamba / vía Celendín
+2,Huaraz,ANCASH,Lima,Trujillo,si,10.255.1.2,10.255.2.2,10.0.4.8/30,10.0.4.12/30,Vía Pativilca–Lima / vía Callejón–Trujillo
+3,Abancay,APURIMAC,Cusco,Huancayo,si,10.255.1.3,10.255.2.3,10.0.4.16/30,10.0.4.20/30,Vía Cusco / vía Andahuaylas–Ayacucho
+4,Arequipa,AREQUIPA,Arequipa,Puno,si,10.255.1.4,10.255.2.4,10.0.4.24/30,10.0.4.28/30,Coubicado con core; 2.ª subida vía Juliaca
+5,Ayacucho,AYACUCHO,Huancayo,Cusco,si,10.255.1.5,10.255.2.5,10.0.4.32/30,10.0.4.36/30,Vía Huanta–Huancayo / vía Andahuaylas–Cusco
+6,Cajamarca,CAJAMARCA,Cajamarca,Trujillo,si,10.255.1.6,10.255.2.6,10.0.4.40/30,10.0.4.44/30,Coubicado; 2.ª subida por Ciudad de Dios
+7,Cusco,CUSCO,Cusco,Puno,si,10.255.1.7,10.255.2.7,10.0.4.48/30,10.0.4.52/30,Coubicado; 2.ª subida por Sicuani–Juliaca
+8,Huancavelica,HUANCAVELICA,Huancayo,Lima,si,10.255.1.8,10.255.2.8,10.0.4.56/30,10.0.4.60/30,Vía Izcuchaca / vía Castrovirreyna–Pisco
+9,Huánuco,HUANUCO,Huancayo,Tarapoto,si,10.255.1.9,10.255.2.9,10.0.4.64/30,10.0.4.68/30,Vía Cerro de Pasco / vía Tingo María–Tocache
+10,Ica,ICA,Lima,Arequipa,si,10.255.1.10,10.255.2.10,10.0.4.72/30,10.0.4.76/30,Panamericana Sur hacia el norte / hacia el sur
+11,Huancayo,JUNIN,Huancayo,Lima,si,10.255.1.11,10.255.2.11,10.0.4.80/30,10.0.4.84/30,Coubicado; 2.ª subida por Yauyos–Cañete
+12,Trujillo,LA LIBERTAD,Trujillo,Chiclayo,si,10.255.1.12,10.255.2.12,10.0.4.88/30,10.0.4.92/30,Coubicado; 2.ª subida a Chiclayo
+13,Chiclayo,LAMBAYEQUE,Chiclayo,Piura,si,10.255.1.13,10.255.2.13,10.0.4.96/30,10.0.4.100/30,Coubicado; 2.ª subida a Piura
+14,Lima,LIMA,Lima,Huancayo,si,10.255.1.14,10.255.2.14,10.0.4.104/30,10.0.4.108/30,Doble router en Lima; 2.ª subida por Carretera Central
+15,Puerto Maldonado,MADRE DE DIOS,Cusco,Puno,no,10.255.1.15,10.255.2.15,10.0.4.112/30,10.0.4.116/30,"Comparten el tramo P. Maldonado–Mazuko (Interoceánica). SLA 99,9 %"
+16,Moquegua,MOQUEGUA,Arequipa,Puno,si,10.255.1.16,10.255.2.16,10.0.4.120/30,10.0.4.124/30,Vía costera / vía Torata–Puno
+17,Cerro de Pasco,PASCO,Huancayo,Lima,si,10.255.1.17,10.255.2.17,10.0.4.128/30,10.0.4.132/30,Vía La Oroya / vía Canta
+18,Piura,PIURA,Piura,Chiclayo,si,10.255.1.18,10.255.2.18,10.0.4.136/30,10.0.4.140/30,Coubicado; 2.ª subida por Panamericana
+19,Puno,PUNO,Puno,Arequipa,si,10.255.1.19,10.255.2.19,10.0.4.144/30,10.0.4.148/30,Coubicado; 2.ª subida a Arequipa
+20,Moyobamba,SAN MARTIN,Tarapoto,Chiclayo,si,10.255.1.20,10.255.2.20,10.0.4.152/30,10.0.4.156/30,Vía Tarapoto / vía Olmos–Jaén
+21,Tacna,TACNA,Arequipa,Puno,si,10.255.1.21,10.255.2.21,10.0.4.160/30,10.0.4.164/30,Panamericana Sur / vía Tarata–Puno
+22,Pucallpa,UCAYALI,Huancayo,Tarapoto,no,10.255.1.22,10.255.2.22,10.0.4.168/30,10.0.4.172/30,"Comparten el tramo Pucallpa–Tingo María. SLA 99,9 %"

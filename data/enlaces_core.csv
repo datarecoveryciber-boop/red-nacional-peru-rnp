@@ -1,0 +1,19 @@
+﻿enlace,tipo,km,subred,metrica_isis,ruta_fisica
+LIM-TRU-a,core,560,10.0.0.0/30,56,Lima > Huacho > Pativilca > Chimbote > Trujillo
+LIM-TRU-b,core,720,10.0.0.4/30,72,Lima > Huacho > Pativilca > Conococha > Huaraz > Caraz > Chuquicara > Trujillo
+TRU-CIX,core,210,10.0.0.8/30,21,Trujillo > Ciudad de Dios > Chiclayo
+TRU-CAJ,core,360,10.0.0.12/30,36,Trujillo > Otuzco > Huamachuco > Cajabamba > Cajamarca
+CIX-PIU,core,210,10.0.0.16/30,21,Chiclayo > Mórrope > Piura
+CIX-TPP,core,690,10.0.0.20/30,69,Chiclayo > Olmos > Jaén > Bagua Grande > Pedro Ruiz > Moyobamba > Tarapoto
+CAJ-TPP,core,640,10.0.0.24/30,64,Cajamarca > Celendín > Chachapoyas > Pedro Ruiz > Moyobamba > Tarapoto
+PIU-TPP,core,790,10.0.0.28/30,79,Piura > Huancabamba > Jaén > Bagua Grande > Pedro Ruiz > Moyobamba > Tarapoto
+TPP-HYO,core,960,10.0.0.32/30,96,Tarapoto > Juanjuí > Tocache > Tingo María > Huánuco > Cerro de Pasco > La Oroya > Jauja > Huancayo
+LIM-HYO-a,core,300,10.0.0.36/30,30,Lima > La Oroya > Jauja > Huancayo
+LIM-HYO-b,core,410,10.0.0.40/30,41,Lima > Cañete > Lunahuaná > Yauyos > Huancayo
+HYO-CUZ,core,830,10.0.0.44/30,83,Huancayo > Huanta > Ayacucho > Andahuaylas > Abancay > Cusco
+LIM-AQP,core,1010,10.0.0.48/30,101,Lima > Cañete > Ica > Nazca > Camaná > Arequipa
+AQP-CUZ-a,core,520,10.0.0.52/30,52,Arequipa > Juliaca > Sicuani > Cusco
+AQP-CUZ-b,core,490,10.0.0.56/30,49,Arequipa > Yauri > Cusco
+AQP-PUN,core,520,10.0.0.60/30,52,Arequipa > Moquegua > Mazocruz > Ilave > Puno
+CUZ-PUN,core,390,10.0.0.64/30,39,Cusco > Sicuani > Juliaca > Puno
+LIM-CIX-x,express,770,10.0.0.68/30,77,Lima > Huacho > Pativilca > Chimbote > Trujillo > Ciudad de Dios > Chiclayo

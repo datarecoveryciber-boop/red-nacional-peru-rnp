@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RNP · Red Nacional del Perú — Diseño técnico</title>
+<meta name="description" content="Diseño de la Red Nacional del Perú (RNP): topología física y lógica, anillos, agregación, distribución, direccionamiento, alta disponibilidad, simulador de fallas y laboratorio GNS3.">
+<style>
+:root{--navy:#0B2545;--navy2:#13315C;--red:#D7263D;--blue:#1F6FEB;--teal:#13A89E;--orange:#E07B00;--green:#2E9E44;--purple:#8E44AD;
+--ink:#1B1F24;--muted:#5B6573;--line:#D9E0EA;--bg:#F5F7FA;--card:#fff;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+header{background:var(--navy);color:#fff;padding:22px 28px 0}
+header .top{display:flex;gap:18px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+header h1{margin:0;font-size:28px;letter-spacing:.2px}
+header h1 span{color:#FF6B7A}
+header .sub{color:#B9C7DD;font-size:14px;margin-top:4px}
+header .team{font-size:12.5px;color:#B9C7DD;text-align:right}
+nav{display:flex;gap:2px;flex-wrap:wrap;margin-top:16px}
+nav a{color:#CFDAEA;text-decoration:none;padding:9px 13px;font-size:13.5px;font-weight:600;border-radius:8px 8px 0 0}
+nav a:hover{background:var(--navy2);color:#fff}
+nav a.on{background:var(--bg);color:var(--navy)}
+main{max-width:1280px;margin:0 auto;padding:24px 22px 60px}
+section.view{display:none}section.view.on{display:block}
+h2{font-size:24px;margin:0 0 6px;color:var(--navy)}
+h3{font-size:17px;margin:22px 0 8px;color:var(--navy)}
+p.lead{font-size:16px;color:#2B3440;margin:0 0 16px;max-width:900px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.g5{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font-size:30px;color:var(--navy);line-height:1.1}
+.kpi span{font-size:13px;color:var(--muted)}
+.base{border-top:5px solid var(--c);}
+.base .l{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;font-weight:800;margin-right:8px}
+.base h4{display:flex;align-items:center;margin:0 0 6px;font-size:16px}
+.base p{margin:0 0 8px;font-size:14px;color:#2B3440}
+.base a{font-size:13px;font-weight:600;color:var(--c)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;background:#fff}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--navy);color:#fff;font-weight:600;position:sticky;top:0}
+tr:hover td{background:#F3F7FD}
+.tw{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:560px}
+.mono{font-family:var(--mono);font-size:12.5px}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#EEF3F8;color:var(--navy)}
+.ok{background:#E3F4E6;color:#1E6B2C}.warn{background:#FFF0DC;color:#8A4B00}.bad{background:#FDE3E6;color:#9B1B2C}
+.row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.mapwrap{flex:1 1 560px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;position:relative}
+.side{flex:0 1 360px;min-width:300px}
+svg.map{width:100%;height:auto;display:block}
+.ctl label{display:flex;gap:8px;align-items:center;font-size:14px;margin:4px 0;cursor:pointer}
+.ctl select,.ctl input[type=search],select,input[type=search]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:#fff}
+.btn{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer;margin:3px 4px 3px 0;color:var(--ink)}
+.btn:hover{border-color:var(--blue);color:var(--blue)}
+.btn.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tip{position:absolute;pointer-events:none;background:var(--navy);color:#fff;font-size:12.5px;padding:6px 9px;border-radius:7px;max-width:280px;display:none;z-index:5}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:22px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.legend i.dot{width:11px;height:11px;border-radius:50%}
+.res li{margin:3px 0}
+img.fig{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff}
+.note{font-size:13px;color:var(--muted)}
+.callout{border-left:0;background:#EEF3F8;border-radius:10px;padding:12px 14px;font-size:14px}
+code{font-family:var(--mono);font-size:12.5px;background:#EEF3F8;padding:1px 5px;border-radius:5px}
+pre{background:#0F1B2D;color:#DCE6F5;padding:12px 14px;border-radius:10px;overflow:auto;font-size:12.5px}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px}
+.pill{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+@media (max-width:700px){header h1{font-size:22px}nav a{padding:7px 9px;font-size:12.5px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>Red Nacional del Perú <span>· RNP</span></h1>
+      <div class="sub">Trabajo Final · Redes y Comunicaciones 2 · UPC EPE · Avance técnico (versión 3)</div></div>
+    <div class="team">Carlos Jesús Pinazo Macedo · U202322649<br>Daniel Aldo Quesquén Farroñay · U202222416<br>Ray Alexis Lescano Torres · U201513878</div>
+  </div>
+  <nav id="nav"></nav>
+</header>
+<main>
+
+<section class="view" id="inicio">
+  <h2>Base técnica de la RNP</h2>
+  <p class="lead">La RNP une Lima con las 22 capitales de región y las 180 capitales de provincia del Anexo N.° 1. Tiene un core de 10 nodos en 6 anillos, doble conexión en cada nivel e Internet por dos nodos core. La topología lógica, el mapa físico y el laboratorio GNS3 salen de los mismos datos, así que coinciden.</p>
+  <div class="grid g5" id="kpis"></div>
+  <h3>Base técnica (A–E)</h3>
+  <div class="grid g3" id="baseCards"></div>
+  <h3>Cumplimiento del Anexo N.° 1</h3>
+  <div class="tw"><table id="tCumple"></table></div>
+</section>
+
+<section class="view" id="mapa">
+  <h2>Topología física</h2>
+  <p class="lead">Cada enlace del core se dibuja por su ruta física real (ciudades por donde pasa la fibra). Elige un anillo para resaltarlo y pasa el cursor sobre un nodo o enlace para ver sus datos.</p>
+  <div class="row">
+    <div class="mapwrap"><svg class="map" id="map1"></svg><div class="tip" id="tip1"></div></div>
+    <div class="side card ctl">
+      <b>Capas</b>
+      <label><input type="checkbox" data-l="core" checked> Enlaces core (rutas físicas)</label>
+      <label><input type="checkbox" data-l="express" checked> Lambda exprés Lima–Chiclayo</label>
+      <label><input type="checkbox" data-l="agg" checked> Subidas de agregación</label>
+      <label><input type="checkbox" data-l="dist"> Distribución (180) y sus subidas</label>
+      <label><input type="checkbox" data-l="waypts"> Ciudades de paso de la fibra</label>
+      <label><input type="checkbox" data-l="labels" checked> Nombres</label>
+      <b style="display:block;margin-top:10px">Resaltar anillo</b>
+      <select id="ringSel"><option value="">— Todos —</option></select>
+      <div id="ringInfo" class="note" style="margin-top:8px"></div>
+      <div class="legend" style="margin-top:12px">
+        <span><i class="dot" style="background:var(--navy)"></i>Core</span><span><i class="dot" style="background:var(--red)"></i>Lima (NOC)</span>
+        <span><i class="dot" style="background:#fff;border:2px solid var(--green)"></i>Agregación</span><span><i class="dot" style="background:var(--teal)"></i>Distribución</span>
+        <span><i class="dot" style="background:var(--purple)"></i>PoP Internet</span><span><i style="background:var(--navy)"></i>Enlace core</span>
+        <span><i style="background:var(--green)"></i>Subida diversa</span><span><i style="background:var(--orange)"></i>Tramo compartido</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="logica">
+  <h2>Topología lógica (formato pizarra)</h2>
+  <p class="lead">El mismo diseño dibujado como en la pizarra del docente: core en malla parcial (enlaces cruzados X y dobles ||), agregaciones con 2 subidas a 2 core, distribución con 2 subidas a 2 agregaciones e Internet por 2 nodos core con costo 1 (principal) y 10 (respaldo).</p>
+  <img class="fig" src="assets/img/topologia_pizarra.png" alt="Topología lógica de la RNP en formato pizarra">
+  <h3>Cada enlace lógico y su ruta física</h3>
+  <div class="tw"><table id="tLog"></table></div>
+  <h3>Tramos de fibra compartidos (SRLG)</h3>
+  <p class="note">Calculados automáticamente: un tramo que usan dos o más enlaces lógicos se declara grupo de riesgo compartido, para que TI-LFA no use uno como respaldo del otro.</p>
+  <div class="tw"><table id="tSrlg"></table></div>
+  <h3>HLD y LLD</h3>
+  <div class="grid g2"><img class="fig" src="assets/img/hld.png" alt="HLD"><img class="fig" src="assets/img/lld.png" alt="LLD del laboratorio"></div>
+</section>
+
+<section class="view" id="core">
+  <h2>Ciudades: core y anillos</h2>
+  <p class="lead">10 nodos core (4 obligatorios por el Anexo) y 6 anillos. Todos a 1 o 2 saltos lógicos de Lima.</p>
+  <div class="tw"><table id="tCore"></table></div>
+  <h3>Anillos</h3>
+  <div class="tw"><table id="tRings"></table></div>
+</section>
+
+<section class="view" id="agregacion">
+  <h2>Red de agregación (22)</h2>
+  <p class="lead">Una agregación por capital de región (Cuadro N.° 2 del Anexo), con dos routers y dos subidas de 10 Gbit/s a dos nodos core de ciudades distintas. Solo Pucallpa y Puerto Maldonado comparten tramo (SLA 99,9 %).</p>
+  <div class="tw"><table id="tAgg"></table></div>
+</section>
+
+<section class="view" id="distribucion">
+  <h2>Red de distribución (180)</h2>
+  <p class="lead">Las 180 capitales de provincia del Cuadro N.° 3 del Anexo. Cada una sube a su capital regional y a otra capital regional distinta, la más cercana (Anexo 1.4.3). Callao sube a Lima; Yurimaguas (Loreto) a Moyobamba.</p>
+  <div class="row" style="margin-bottom:10px"><input type="search" id="qDist" placeholder="Buscar provincia, capital, departamento o agregación…" style="max-width:480px"><span class="note" id="nDist"></span></div>
+  <div class="tw"><table id="tDist"></table></div>
+</section>
+
+<section class="view" id="direcciones">
+  <h2>Direccionamiento y subneteo</h2>
+  <p class="lead">Reglas fijas: el número de cada nodo en el Anexo define sus direcciones, así cualquiera las puede calcular. El laboratorio GNS3 usa exactamente estas reglas.</p>
+  <div class="tw"><table id="tPlan"></table></div>
+  <h3>Calculadora por departamento</h3>
+  <div class="row"><select id="selDep" style="max-width:320px"></select></div>
+  <div id="depOut" style="margin-top:10px"></div>
+</section>
+
+<section class="view" id="fallas">
+  <h2>Simulador de fallas</h2>
+  <p class="lead">Corta tramos de fibra reales o apaga nodos y mira qué queda conectado, por dónde sale Internet y cómo cambia la latencia. Como cada enlace lógico conoce su ruta física, un corte afecta a todos los enlaces que pasan por ese tramo.</p>
+  <div class="row">
+    <div class="mapwrap"><svg class="map" id="map2"></svg><div class="tip" id="tip2"></div></div>
+    <div class="side card ctl">
+      <b>Escenarios rápidos</b><div id="presets"></div>
+      <b style="display:block;margin-top:8px">Cortar tramo de fibra</b>
+      <select id="selSeg"></select><button class="btn" id="addSeg">Cortar</button>
+      <b style="display:block;margin-top:8px">Apagar nodo</b>
+      <select id="selNode"></select><button class="btn" id="addNode">Apagar</button>
+      <div id="failList" class="note" style="margin:6px 0"></div>
+      <button class="btn pri" id="reset">Restablecer todo</button>
+      <div id="simOut" class="res" style="margin-top:10px"></div>
+      <b style="display:block;margin-top:10px">Latencia entre dos nodos core</b>
+      <div class="row" style="gap:6px"><select id="la" style="flex:1"></select><select id="lb" style="flex:1"></select></div>
+      <div id="latOut" class="note" style="margin-top:6px"></div>
+    </div>
+  </div>
+  <p class="note">Latencia = propagación en fibra a 5 µs/km, ida y vuelta, sobre las distancias aproximadas por carretera. Hay que confirmarla con el trazado real.</p>
+</section>
+
+<section class="view" id="equipos">
+  <h2>Tipos de equipo y alta disponibilidad</h2>
+  <p class="lead">Diseño real con una sola familia, Huawei. En el laboratorio GNS3 se usan routers Cisco 7200 solo para la práctica.</p>
+  <div class="tw"><table id="tEq"></table></div>
+  <h3>Alta disponibilidad por capas</h3>
+  <div class="tw"><table id="tHa"></table></div>
+  <div class="callout" style="margin-top:12px">Dos caminos independientes de 99,9 % cada uno: <b>A = 1 − (1 − 0,999)² = 99,9999 %</b>, por encima del 99,999 % que exige el Anexo para core y agregación.</div>
+  <h3>Problemas geográficos y sociales</h3>
+  <div class="tw"><table id="tRisk"></table></div>
+</section>
+
+<section class="view" id="gns3">
+  <h2>Laboratorio GNS3</h2>
+  <p class="lead">16 routers Cisco 7200 (IOS 15.0) y 1 PC: 10 core, 2 gateways de Internet (Lurín y Máncora), agregación de Lima e Ica, distribución de Cañete y un upstream que simula Internet. IS-IS L2 + MPLS LDP + iBGP con 2 route reflectors + eBGP.</p>
+  <div class="grid g2">
+    <div class="card"><b>Cómo abrirlo</b><ol style="margin:6px 0 0 18px;font-size:14px">
+      <li>Descarga <a href="descargas/RNP_Avance1.gns3project">RNP_Avance1.gns3project</a>.</li>
+      <li>En GNS3: <b>File → Import portable project</b>. No abras el .gns3 desde dentro de un ZIP.</li>
+      <li>Asigna la imagen <code>c7200-adventerprisek9-mz.150-1.M2</code> si la pide.</li>
+      <li>Calcula el Idle-PC en un router y enciende por grupos (~8 GB de RAM en total).</li></ol></div>
+    <div class="card"><b>Pruebas</b><pre>show isis neighbors
+show mpls ldp neighbor
+show ip bgp summary
+show ip route 8.8.8.8
+! en PC-CANETE
+ping 8.8.8.8
+trace 8.8.8.8
+! apagar LUR-IGW01 -> la salida pasa a Máncora
+! apagar un uplink de CAN-DS01 -> sigue por el otro</pre></div>
+  </div>
+  <h3>Equipos y direcciones del laboratorio</h3>
+  <div class="tw"><table id="tLab"></table></div>
+</section>
+
+<section class="view" id="cambios">
+  <h2>Versiones y errores corregidos</h2>
+  <p class="lead">Qué cambió desde el primer avance y qué errores encontramos y corregimos.</p>
+  <div class="tw"><table id="tChg"></table></div>
+  <h3>Errores corregidos</h3>
+  <div class="tw"><table id="tErr"></table></div>
+</section>
+
+<section class="view" id="descargas">
+  <h2>Descargas</h2>
+  <p class="lead">Todos los entregables del avance.</p>
+  <div class="tw"><table id="tDl"></table></div>
+  <h3>Fuentes</h3>
+  <ul id="srcs" style="font-size:14px"></ul>
+  <p class="note">Elaboración propia con asistencia de IA generativa; el contenido técnico debe validarse con el docente. Los prefijos públicos y los AS usados son rangos de documentación (RFC 5737, RFC 3849 y RFC 5398).</p>
+</section>
+</main>
+<footer>RNP · Red Nacional del Perú · UPC EPE 2026 · Datos de límites y capitales: INEI/IDEP vía juaneladio/peru-geojson (MPL-2.0)</footer>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const NS = 'http://www.w3.org/2000/svg';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CODE = Object.fromEntries(D.core.map(c => [c.id, c.code]));
+const RINGC = ['#1F6FEB','#13A89E','#8E44AD','#D7263D','#E07B00','#2E9E44'];
+const pos = n => D.places[n];
+
+// ---------- navegación ----------
+const VIEWS = [['inicio','Inicio'],['mapa','Mapa físico'],['logica','Lógica (pizarra)'],['core','Ciudades y anillos'],['agregacion','Agregación'],
+  ['distribucion','Distribución'],['direcciones','Direccionamiento'],['fallas','Simulador de fallas'],['equipos','Equipos y H.A.'],['gns3','GNS3'],
+  ['cambios','Versiones'],['descargas','Descargas']];
+$('#nav').innerHTML = VIEWS.map(([id, t]) => `<a href="#${id}" data-v="${id}">${t}</a>`).join('');
+function show() { const v = (location.hash || '#inicio').slice(1); const ok = VIEWS.some(x => x[0] === v) ? v : 'inicio';
+  $$('section.view').forEach(s => s.classList.toggle('on', s.id === ok)); $$('nav a').forEach(a => a.classList.toggle('on', a.dataset.v === ok)); }
+addEventListener('hashchange', show); show();
+
+function table(el, head, rows) { $(el).innerHTML = '<thead><tr>' + head.map(h => `<th>${h}</th>`).join('') + '</tr></thead><tbody>' +
+  rows.map(r => '<tr>' + r.map(c => `<td>${c}</td>`).join('') + '</tr>').join('') + '</tbody>'; }
+
+// ---------- inicio ----------
+const nAggDiv = D.agg.filter(a => a.div).length;
+$('#kpis').innerHTML = [['10','nodos core'],['6','anillos'],['22','agregaciones'],['180','distribuciones'],['2','salidas a Internet'],['≤2','saltos a Lima'],
+  [`${nAggDiv}/22`,'agregaciones con rutas diversas'],['≈25 ms','peor latencia ida y vuelta'],['99,999 %','SLA core y agregación'],['0','core aislados por un corte']]
+  .map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
+const BASE = [['A','Red','#0B2545','Transporte IP/MPLS sobre DWDM en 4 niveles: core, agregación, distribución y conexión. VRF INTERNET, REDNACE, OPERADORES y GESTION.','mapa'],
+  ['B','Diseño','#1F6FEB','Jerarquía, doble conexión, malla parcial con enlaces dobles y 6 anillos. IS-IS L2, SR-MPLS/TI-LFA, MP-BGP con 2 RR.','logica'],
+  ['C','Tipos de equipo','#13A89E','Huawei NetEngine 8000 X16/X8 (core), M14 (agregación), M8/M4 (distribución), ATN 910D, OSN 9800, USG6700F e iMaster NCE-IP.','equipos'],
+  ['D','Ciudades','#E07B00','10 core: Lima, Trujillo, Chiclayo, Piura, Cajamarca, Tarapoto, Huancayo, Cusco, Arequipa y Puno. 22 capitales de región y 180 de provincia.','core'],
+  ['E','H.A.','#D7263D','Respaldo por equipo, enlace, red, sitio e Internet. Ningún corte de fibra aísla un nodo core. Pruébalo en el simulador.','fallas']];
+$('#baseCards').innerHTML = BASE.map(([l, t, c, p, v]) => `<div class="card base" style="--c:${c}"><h4><span class="l">${l}</span>${t}</h4><p>${p}</p><a href="#${v}">Ver detalle →</a></div>`).join('');
+table('#tCumple', ['Requisito del Anexo','Cómo se cumple','Estado'], [
+  ['Core ≥ 8 nodos con Lima, Cajamarca, Huancayo y Puno','10 nodos, incluye los 4','<span class="tag ok">Cumple</span>'],
+  ['≥ 5 anillos geográficamente distintos','6 anillos (A1–A6)','<span class="tag ok">Cumple</span>'],
+  ['Nodos core a 1–2 saltos lógicos de Lima','4 a 1 salto y 5 a 2 saltos (con lambda exprés Lima–Chiclayo)','<span class="tag ok">Cumple</span>'],
+  ['Enlaces core ≥ 100 Gbit/s','100G sobre DWDM, crecimiento a 400G','<span class="tag ok">Cumple</span>'],
+  ['22 agregaciones con routers redundantes y 2 subidas a core de ciudades distintas','2 routers por capital; 2 subidas a 2 core','<span class="tag ok">Cumple</span>'],
+  ['Indicar subidas físicamente diversas y compartidas','20 diversas; Pucallpa y Puerto Maldonado con tramo común','<span class="tag ok">Cumple</span>'],
+  ['180 distribuciones con 2 subidas ≥ 10G, preferente a 2 capitales','2 subidas: capital propia + otra capital regional','<span class="tag ok">Cumple</span>'],
+  ['Latencia ida y vuelta < 30 ms','≈ 25 ms en el peor caso (Piura–Puno), estimado','<span class="tag warn">Verificar con trazado real</span>'],
+  ['Equipos: MTBF ≥ 65 000 h, 4 400 m s. n. m., Carrier Ethernet 1.0','Huawei NE8000 / ATN / OSN 9800','<span class="tag warn">Confirmar en hoja técnica</span>'],
+  ['Salida a Internet en Lurín, NAP Perú y REDNACE','Lurín (costo 1) + Máncora (costo 10), NAP en Lima, VRF REDNACE','<span class="tag ok">Cumple</span>']]);
+
+// ---------- mapa ----------
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function poly(pts) { return pts.map(n => pos(n).join(',')).join(' '); }
+function off(pts, o) { if (!o) return pts.map(pos); return pts.map((n, i) => { const p = pos(n), q = pos(pts[Math.min(i + 1, pts.length - 1)]), r = pos(pts[Math.max(i - 1, 0)]);
+  const dx = q[0] - r[0], dy = q[1] - r[1], L = Math.hypot(dx, dy) || 1; return [p[0] - dy / L * o, p[1] + dx / L * o]; }); }
+function tipOn(svg, tip, e, html) { const b = svg.parentNode.getBoundingClientRect(); tip.innerHTML = html; tip.style.display = 'block';
+  tip.style.left = Math.min(e.clientX - b.left + 12, b.width - 290) + 'px'; tip.style.top = (e.clientY - b.top + 12) + 'px'; }
+function drawMap(svg, tip, opt) {
+  svg.innerHTML = ''; svg.setAttribute('viewBox', `0 0 ${D.proj.w} ${D.proj.h}`);
+  const g0 = el('g', {}, svg); D.deps.forEach(d => el('path', {d: d.d, fill: '#EEF3F8', stroke: '#C3CFDE', 'stroke-width': 1}, g0));
+  const L = opt.layers, F = opt.fail || {segs: new Set(), nodes: new Set()}, iso = opt.iso || new Set();
+  const segKey = (a, b) => [a, b].sort().join(' – ');
+  const dead = l => l.route.some((n, i) => i && F.segs.has(segKey(l.route[i - 1], n))) || F.nodes.has(l.a) || F.nodes.has(l.b);
+  const ring = opt.ring != null && opt.ring !== '' ? D.rings[opt.ring] : null;
+  const gl = el('g', {}, svg);
+  // distribución
+  if (L.dist) D.dist.forEach(d => { [d.ag1, d.ag2].forEach((a, k) => { const q = pos(a); el('line', {x1: d.xy[0], y1: d.xy[1], x2: q[0], y2: q[1], stroke: '#13A89E', 'stroke-width': .6, 'stroke-dasharray': k ? '2 2' : '', opacity: .55}, gl); });
+    const c = el('circle', {cx: d.xy[0], cy: d.xy[1], r: 2.6, fill: '#13A89E'}, gl);
+    c.onmousemove = e => tipOn(svg, tip, e, `<b>${esc(d.cap)}</b> (${esc(d.prov)}, ${esc(d.dep)})<br>N.° ${d.n} · sube a ${esc(d.ag1)} y ${esc(d.ag2)}<br><span class="mono">${d.lo}</span>`); c.onmouseleave = () => tip.style.display = 'none'; });
+  // agregación
+  if (L.agg) D.agg.forEach(a => [[a.routeA, 0], [a.routeB, 1]].forEach(([r, k]) => { if (r.length < 2) return;
+    const shared = !a.div; const p = el('polyline', {points: poly(r), fill: 'none', stroke: shared ? '#E07B00' : '#2E9E44', 'stroke-width': 1.4, 'stroke-dasharray': k ? '5 3' : '', opacity: ring ? .25 : .9}, gl);
+    const dd = r.some((n, i) => i && F.segs.has(segKey(r[i - 1], n))); if (dd) { p.setAttribute('stroke', '#D7263D'); p.setAttribute('stroke-width', 2.4); } }));
+  // core
+  D.links.forEach(l => { if (l.kind === 'express' ? !L.express : !L.core) return;
+    const inRing = ring && ring.links.includes(l.id); const isDead = dead(l);
+    const o = l.tag === 'a' ? -2.2 : l.tag === 'b' ? 2.2 : l.kind === 'express' ? -5 : 0;
+    const pts = off(l.route, o).map(p => p.join(',')).join(' ');
+    const col = isDead ? '#D7263D' : l.kind === 'express' ? '#8E44AD' : inRing ? RINGC[opt.ring] : '#0B2545';
+    const p = el('polyline', {points: pts, fill: 'none', stroke: col, 'stroke-width': l.kind === 'express' ? 2 : (inRing ? 5 : 3.2), 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+      'stroke-dasharray': isDead ? '6 4' : l.kind === 'express' ? '2 3' : (l.id === 'TPP-HYO' ? '8 4' : ''), opacity: ring && !inRing ? .2 : 1}, gl);
+    el('polyline', {points: pts, fill: 'none', stroke: 'transparent', 'stroke-width': 12}, gl).onmousemove = e =>
+      tipOn(svg, tip, e, `<b>${l.id}</b> · ${l.km} km · ${l.kind === 'express' ? 'lambda exprés' : '100 Gbit/s'}<br>${esc(l.ruta)}<br>${l.route.map(esc).join(' → ')}<br><span class="mono">${l.net} · métrica ${l.metric}</span>${isDead ? '<br><b>CORTADO</b>' : ''}`);
+    gl.lastChild.onmouseleave = () => tip.style.display = 'none'; });
+  // PoP Internet
+  D.igw.forEach(i => { const p = pos(i.site), q = pos(i.core); const dd = F.nodes.has(i.id);
+    el('line', {x1: p[0], y1: p[1], x2: q[0], y2: q[1], stroke: dd ? '#D7263D' : '#8E44AD', 'stroke-width': 3, 'stroke-dasharray': dd ? '5 3' : ''}, gl);
+    const c = el('rect', {x: p[0] - 7, y: p[1] - 7, width: 14, height: 14, rx: 3, fill: dd ? '#D7263D' : '#8E44AD', stroke: '#fff', 'stroke-width': 2}, gl);
+    c.onmousemove = e => tipOn(svg, tip, e, `<b>${i.host}</b> · PoP ${i.site}<br>${esc(i.rol)}<br>Costo ${i.cost} · conecta a ${i.core}`); c.onmouseleave = () => tip.style.display = 'none';
+    if (L.labels) el('text', {x: i.id === 'LUR' ? p[0] - 10 : p[0] + 10, y: p[1] + (i.id === 'LUR' ? 18 : -8), 'font-size': 11, 'font-weight': 700, fill: '#8E44AD', 'text-anchor': i.id === 'LUR' ? 'end' : 'start', 'paint-order': 'stroke', stroke: '#fff', 'stroke-width': 3}, gl).textContent = `${i.site} (costo ${i.cost})`; });
+  if (L.waypts) Object.entries(D.places).forEach(([n, p]) => { if (D.core.some(c => c.id === n) || D.agg.some(a => a.city === n)) return;
+    el('circle', {cx: p[0], cy: p[1], r: 2.2, fill: '#8A94A6'}, gl); if (L.labels) el('text', {x: p[0] + 4, y: p[1] + 3, 'font-size': 8.5, fill: '#8A94A6'}, gl).textContent = n; });
+  // nodos agregación
+  if (L.agg) D.agg.forEach(a => { if (D.core.some(c => c.id === a.city)) return; const p = pos(a.city); const isI = iso.has('A:' + a.city);
+    const c = el('circle', {cx: p[0], cy: p[1], r: 5.5, fill: isI ? '#C9CED6' : '#fff', stroke: isI ? '#8A94A6' : (a.div ? '#2E9E44' : '#E07B00'), 'stroke-width': 2.4}, gl);
+    c.onmousemove = e => tipOn(svg, tip, e, `<b>${a.city}</b> · agregación N.° ${a.n}<br>Sube a ${a.coreA} y ${a.coreB}<br>${esc(a.det)}${isI ? '<br><b>SIN SERVICIO</b>' : ''}`); c.onmouseleave = () => tip.style.display = 'none';
+    if (L.labels) el('text', {x: p[0] + 8, y: p[1] + 4, 'font-size': 10, fill: '#3D4756'}, gl).textContent = a.city; });
+  // nodos core
+  D.core.forEach(c => { const p = pos(c.id); const dd = F.nodes.has(c.id), isI = iso.has(c.id);
+    const k = el('circle', {cx: p[0], cy: p[1], r: 10, fill: dd ? '#D7263D' : isI ? '#C9CED6' : (c.id === 'Lima' ? '#D7263D' : '#0B2545'), stroke: dd ? '#000' : '#fff', 'stroke-width': dd ? 2.5 : 2.5}, gl);
+    k.onmousemove = e => tipOn(svg, tip, e, `<b>${c.host}</b> · ${c.id}${c.mand ? ' (obligatorio)' : ''}<br>${esc(c.why)}<br><span class="mono">Loopback ${c.lo}</span> · ${c.hops ? c.hops + ' salto(s) a Lima' : 'nodo central'}`);
+    k.onmouseleave = () => tip.style.display = 'none';
+    if (L.labels) { const t = el('text', {x: p[0] + 13, y: p[1] + 4.5, 'font-size': 13, 'font-weight': 800, fill: '#1B1F24', 'paint-order': 'stroke', stroke: '#fff', 'stroke-width': 3}, gl); t.textContent = c.id; } });
+}
+const L1 = {core: true, express: true, agg: true, dist: false, waypts: false, labels: true};
+let ring1 = '';
+D.rings.forEach((r, i) => $('#ringSel').insertAdjacentHTML('beforeend', `<option value="${i}">${esc(r.name)}</option>`));
+function m1() { drawMap($('#map1'), $('#tip1'), {layers: L1, ring: ring1});
+  $('#ringInfo').innerHTML = ring1 === '' ? 'Los 6 anillos garantizan que cada nodo core tenga al menos dos caminos.' :
+    `<b style="color:${RINGC[ring1]}">${esc(D.rings[ring1].name)}</b><br>${esc(D.rings[ring1].role)}<br>Recorrido: ${D.rings[ring1].nodes.map(esc).join(' → ')} → ${esc(D.rings[ring1].nodes[0])}<br>Enlaces: ${D.rings[ring1].links.join(', ')}`; }
+$$('#mapa input[data-l]').forEach(i => i.onchange = () => { L1[i.dataset.l] = i.checked; m1(); });
+$('#ringSel').onchange = e => { ring1 = e.target.value; m1(); }; m1();
+
+// ---------- lógica ----------
+table('#tLog', ['Enlace lógico','Tipo','Ruta física (ciudades)','km','Subred','Métrica IS-IS'], D.links.map(l =>
+  [`<b>${l.id}</b>`, l.kind === 'express' ? 'Lambda exprés' : (l.tag ? 'Doble (' + l.tag + ')' : 'Simple'), esc(l.route.join(' → ')), l.km, `<span class="mono">${l.net}</span>`, l.metric]));
+const segUse = {}; const addSeg = (r, who) => r.forEach((n, i) => { if (!i) return; const k = [r[i - 1], n].sort().join(' – '); (segUse[k] = segUse[k] || new Set()).add(who); });
+D.links.forEach(l => addSeg(l.route, l.id)); D.agg.forEach(a => { addSeg(a.routeA, `AG ${a.city}→${a.coreA}`); addSeg(a.routeB, `AG ${a.city}→${a.coreB}`); });
+const srlg = Object.entries(segUse).filter(([k, v]) => v.size > 1);
+table('#tSrlg', ['Tramo de fibra','Enlaces que lo comparten','Qué pasa si se corta'], srlg.map(([k, v]) => [k, [...v].join(', '),
+  [...v].some(x => x.startsWith('AG Pucallpa') || x.startsWith('AG Puerto')) ? '<span class="tag warn">La agregación queda en respaldo satelital (SLA 99,9 %)</span>' : '<span class="tag ok">La red sigue conectada por otro anillo</span>']));
+
+// ---------- core / anillos ----------
+table('#tCore', ['Nodo','Hostname','Saltos a Lima','Enlaces','Justificación','Loopback'], D.core.map(c => {
+  const ls = D.links.filter(l => l.a === c.id || l.b === c.id).map(l => (l.a === c.id ? l.b : l.a) + (l.tag ? ` (${l.tag})` : ''));
+  return [`<b>${c.id}</b>${c.mand ? ' <span class="tag">obligatorio</span>' : ''}`, c.host, c.hops ? c.hops + (c.via ? ` (vía ${esc(c.via)})` : '') : '—', esc(ls.join(', ')), esc(c.why), `<span class="mono">${c.lo}</span>`]; }));
+table('#tRings', ['Anillo','Recorrido (incluye ciudades de paso)','Enlaces lógicos','Función'], D.rings.map((r, i) =>
+  [`<span class="pill" style="background:${RINGC[i]}"></span><b>${esc(r.name)}</b>`, esc(r.nodes.join(' → ') + ' → ' + r.nodes[0]), r.links.join(', '), esc(r.role)]));
+
+// ---------- agregación ----------
+table('#tAgg', ['N.°','Capital (departamento)','Routers / loopbacks','Subida 1','Subida 2','Rutas','Subredes'], D.agg.map(a => [a.n, `<b>${a.city}</b> (${a.dep.charAt(0) + a.dep.slice(1).toLowerCase()})`,
+  `<span class="mono">${a.host1} ${a.lo1}<br>${a.host2} ${a.lo2}</span>`, `${a.coreA}<br><span class="note">${esc(a.routeA.join(' → '))}</span>`, `${a.coreB}<br><span class="note">${esc(a.routeB.join(' → '))}</span>`,
+  a.div ? '<span class="tag ok">Diversas</span>' : '<span class="tag warn">Tramo común · 99,9 %</span>', `<span class="mono">${a.up1}<br>${a.up2}</span>`]));
+
+// ---------- distribución ----------
+function dt() { const q = ($('#qDist').value || '').toLowerCase(); const rows = D.dist.filter(d => !q || [d.dep, d.prov, d.cap, d.ag1, d.ag2, String(d.n)].join(' ').toLowerCase().includes(q));
+  $('#nDist').textContent = `${rows.length} de 180`;
+  table('#tDist', ['N.°','Departamento','Provincia','Capital','Subida 1 (agregación)','Subida 2 (otra capital)','Loopback','Subredes de subida'], rows.map(d =>
+    [d.n, esc(d.dep), esc(d.prov), `<b>${esc(d.cap)}</b>`, esc(d.ag1), esc(d.ag2), `<span class="mono">${d.lo}</span>`, `<span class="mono">${d.up1}<br>${d.up2}</span>`])); }
+$('#qDist').oninput = dt; dt();
+
+// ---------- direccionamiento ----------
+table('#tPlan', ['Uso','Bloque','Regla','Capacidad'], [
+  ['Loopbacks core','10.255.0.0/24','LIM .1 … PUN .10 (orden del core); Lurín .20; Máncora .21','10 + 2'],
+  ['Loopbacks agregación','10.255.1.0/24 y 10.255.2.0/24','Router 1 = 10.255.1.N, router 2 = 10.255.2.N (N = Cuadro N.° 2)','22 × 2'],
+  ['Loopbacks distribución','10.255.16.0/24','10.255.16.N (N = Cuadro N.° 3, 1–180)','180'],
+  ['Enlaces core','10.0.0.0/24','/30 en el orden de la tabla de enlaces (/31 en producción)','64 enlaces'],
+  ['Subidas de agregación','10.0.4.0/22','Bloque /29 = 10.0.4.0 + (N−1)×8: un /30 por subida','128 agregaciones'],
+  ['Subidas de distribución','10.0.8.0/21','Bloque /29 = 10.0.8.0 + (N−1)×8: un /30 por subida','256 distribuciones'],
+  ['Gestión fuera de banda','172.16.0.0/16','172.16.D.0/24, D = código INEI del departamento','25 departamentos'],
+  ['IPv6','2001:db8::/32','2001:db8:D::/48 por departamento (D = código INEI)','65 536 /48'],
+  ['Internet (eBGP)','203.0.113.0/30 y 203.0.113.4/30','Lurín y Máncora hacia el upstream; AS 64500 (lab)','—'],
+  ['Usuarios (ejemplo)','198.51.100.0/24','Se anuncia solo el agregado por prefix-list (evita tránsito)','—']].map(r => [r[0], `<span class="mono">${r[1]}</span>`, r[2], r[3]]));
+D.deptab.forEach(d => $('#selDep').insertAdjacentHTML('beforeend', `<option>${esc(d.dep)}</option>`));
+function depCalc() { const name = $('#selDep').value; const d = D.deptab.find(x => x.dep === name); const ag = D.agg.find(a => a.city === d.agg);
+  const ds = D.dist.filter(x => x.dep === name);
+  $('#depOut').innerHTML = `<div class="grid g3"><div class="kpi"><b>${d.inei}</b><span>código INEI</span></div><div class="kpi"><b class="mono" style="font-size:18px">${d.mgmt}</b><span>gestión</span></div>
+    <div class="kpi"><b class="mono" style="font-size:18px">${d.v6}</b><span>IPv6</span></div></div>` +
+    (ag ? `<p style="font-size:14px"><b>Agregación ${ag.city}</b> (N.° ${ag.n}): <span class="mono">${ag.host1} ${ag.lo1} · ${ag.host2} ${ag.lo2} · subidas ${ag.up1}, ${ag.up2}</span></p>` :
+      `<p class="note">Este departamento no tiene agregación propia en el Anexo: sus provincias suben a la capital regional limítrofe.</p>`) +
+    `<div class="tw"><table>${'<thead><tr><th>N.°</th><th>Capital</th><th>Loopback</th><th>Subida 1</th><th>Subida 2</th></tr></thead><tbody>' +
+      ds.map(x => `<tr><td>${x.n}</td><td>${esc(x.cap)}</td><td class="mono">${x.lo}</td><td class="mono">${x.up1} → ${esc(x.ag1)}</td><td class="mono">${x.up2} → ${esc(x.ag2)}</td></tr>`).join('') + '</tbody>'}</table></div>`; }
+$('#selDep').onchange = depCalc; $('#selDep').value = 'Lima'; depCalc();
+
+// ---------- simulador ----------
+const fail = {segs: new Set(), nodes: new Set()};
+const SEGS = Object.keys(segUse).sort();
+SEGS.forEach(s => $('#selSeg').insertAdjacentHTML('beforeend', `<option value="${esc(s)}">${esc(s)} (${segUse[s].size} enlace${segUse[s].size > 1 ? 's' : ''})</option>`));
+[...D.core.map(c => [c.id, 'Core ' + c.id]), ...D.igw.map(i => [i.id, 'PoP ' + i.site]), ...D.agg.map(a => ['A:' + a.city, 'Agregación ' + a.city])]
+  .forEach(([v, t]) => $('#selNode').insertAdjacentHTML('beforeend', `<option value="${esc(v)}">${esc(t)}</option>`));
+D.core.forEach(c => { $('#la').insertAdjacentHTML('beforeend', `<option>${c.id}</option>`); $('#lb').insertAdjacentHTML('beforeend', `<option>${c.id}</option>`); });
+$('#la').value = 'Piura'; $('#lb').value = 'Puno';
+const sk = (a, b) => [a, b].sort().join(' – ');
+function graph() { const G = {}; const add = (a, b, km) => { (G[a] = G[a] || []).push([b, km]); (G[b] = G[b] || []).push([a, km]); };
+  const cut = r => r.some((n, i) => i && fail.segs.has(sk(r[i - 1], n)));
+  D.links.forEach(l => { if (!cut(l.route) && !fail.nodes.has(l.a) && !fail.nodes.has(l.b)) add(l.a, l.b, l.km); });
+  D.igw.forEach(i => { if (!fail.nodes.has(i.id) && !fail.nodes.has(i.core)) add('I:' + i.id, i.core, 1); });
+  D.agg.forEach(a => { if (fail.nodes.has('A:' + a.city)) return; [[a.coreA, a.routeA], [a.coreB, a.routeB]].forEach(([c, r]) => { if (!fail.nodes.has(c) && !cut(r)) add('A:' + a.city, c, 50); }); });
+  return G; }
+function comp(G, s) { const seen = new Set([s]), st = [s]; while (st.length) { const x = st.pop(); (G[x] || []).forEach(([y]) => { if (!seen.has(y)) { seen.add(y); st.push(y); } }); } return seen; }
+function dijk(G, s, t) { const dist = {[s]: 0}, prev = {}, Q = new Set(Object.keys(G)); Q.add(s);
+  while (Q.size) { let u = null; Q.forEach(x => { if (dist[x] != null && (u == null || dist[x] < dist[u])) u = x; }); if (u == null) break; Q.delete(u); if (u === t) break;
+    (G[u] || []).forEach(([v, w]) => { if (v.startsWith('A:') || v.startsWith('I:')) return; const nd = dist[u] + w; if (dist[v] == null || nd < dist[v]) { dist[v] = nd; prev[v] = u; } }); }
+  if (dist[t] == null) return null; const p = [t]; while (p[0] !== s) p.unshift(prev[p[0]]); return {km: dist[t], path: p}; }
+function sim() {
+  const G = graph(); const cores = D.core.filter(c => !fail.nodes.has(c.id)).map(c => c.id);
+  let best = new Set(); cores.forEach(c => { const s = comp(G, c); const n = [...s].filter(x => cores.includes(x)).length; if (n > [...best].filter(x => cores.includes(x)).length) best = s; });
+  const iso = new Set(); cores.forEach(c => { if (!best.has(c)) iso.add(c); });
+  const aggDown = D.agg.filter(a => fail.nodes.has('A:' + a.city) || !best.has('A:' + a.city)); aggDown.forEach(a => iso.add('A:' + a.city));
+  const aggOk = new Set(D.agg.filter(a => !aggDown.includes(a)).map(a => a.city));
+  const distDown = D.dist.filter(d => !aggOk.has(d.ag1) && !aggOk.has(d.ag2)), distOne = D.dist.filter(d => (aggOk.has(d.ag1) !== aggOk.has(d.ag2)));
+  const net = D.igw.find(i => best.has('I:' + i.id));
+  drawMap($('#map2'), $('#tip2'), {layers: {core: true, express: true, agg: true, dist: false, waypts: false, labels: true}, fail, iso});
+  const nf = fail.segs.size + fail.nodes.size;
+  $('#failList').innerHTML = nf ? 'Fallas activas: ' + [...fail.segs].map(s => '✂ ' + esc(s)).concat([...fail.nodes].map(n => '⏻ ' + esc(n.replace('A:', 'AG ')))).join(' · ') : 'Sin fallas: red completa.';
+  const li = (cls, t) => `<li><span class="tag ${cls}">${cls === 'ok' ? 'OK' : cls === 'warn' ? 'Atención' : 'Falla'}</span> ${t}</li>`;
+  $('#simOut').innerHTML = '<ul style="padding-left:0;list-style:none;margin:0">' +
+    li(iso.size && [...iso].some(x => !x.startsWith('A:')) ? 'bad' : 'ok', `Core conectado: ${cores.length - [...iso].filter(x => !x.startsWith('A:')).length} de ${cores.length} nodos activos${[...iso].filter(x => !x.startsWith('A:')).length ? ' · aislados: ' + [...iso].filter(x => !x.startsWith('A:')).join(', ') : ''}`) +
+    li(aggDown.length ? (aggDown.every(a => !a.div) ? 'warn' : 'bad') : 'ok', `Agregaciones con servicio: ${22 - aggDown.length} de 22${aggDown.length ? ' · sin servicio: ' + aggDown.map(a => a.city).join(', ') : ''}`) +
+    li(distDown.length ? 'bad' : (distOne.length ? 'warn' : 'ok'), `Distribuciones con servicio: ${180 - distDown.length} de 180${distOne.length ? ` · ${distOne.length} siguen por una sola subida` : ''}`) +
+    li(net ? (net.id === 'LUR' ? 'ok' : 'warn') : 'bad', net ? `Internet sale por ${net.site} (costo ${net.cost})${net.id === 'MAN' ? ' · respaldo activo' : ''}` : 'Sin salida a Internet') + '</ul>';
+  lat(G); }
+function lat(G) { G = G || graph(); const a = $('#la').value, b = $('#lb').value; if (a === b) { $('#latOut').textContent = 'Elige dos nodos distintos.'; return; }
+  const base = (() => { const s = new Set(fail.segs), n = new Set(fail.nodes); fail.segs.clear(); fail.nodes.clear(); const r = dijk(graph(), a, b); s.forEach(x => fail.segs.add(x)); n.forEach(x => fail.nodes.add(x)); return r; })();
+  const r = dijk(G, a, b);
+  $('#latOut').innerHTML = r ? `<b>${(r.km * 0.01).toFixed(1)} ms</b> ida y vuelta · ${r.km} km · ${r.path.length - 1} saltos<br>${r.path.join(' → ')}` +
+    (base && base.km !== r.km ? `<br>Sin fallas: ${(base.km * 0.01).toFixed(1)} ms (${base.path.join(' → ')})` : '') + (r.km * 0.01 > 30 ? '<br><span class="tag bad">Supera 30 ms</span>' : '') : '<span class="tag bad">Sin camino</span>'; }
+$('#addSeg').onclick = () => { fail.segs.add($('#selSeg').value); sim(); };
+$('#addNode').onclick = () => { fail.nodes.add($('#selNode').value); sim(); };
+$('#reset').onclick = () => { fail.segs.clear(); fail.nodes.clear(); sim(); };
+$('#la').onchange = $('#lb').onchange = () => lat();
+const PRE = [['Huaico Lima–Huacho', {segs: ['Huacho – Lima']}], ['Cae el PoP de Lurín', {nodes: ['LUR']}], ['Cae el nodo core de Lima', {nodes: ['Lima']}],
+  ['Corte Juliaca–Sicuani', {segs: ['Juliaca – Sicuani']}], ['Corte Moyobamba–Tarapoto', {segs: ['Moyobamba – Tarapoto']}], ['Corte Mazuko–P. Maldonado', {segs: ['Mazuko – Puerto Maldonado']}],
+  ['Sismo en el sur: cae Arequipa', {nodes: ['Arequipa']}], ['Cae la agregación de Lima', {nodes: ['A:Lima']}]];
+$('#presets').innerHTML = PRE.map((p, i) => `<button class="btn" data-p="${i}">${p[0]}</button>`).join('');
+$$('#presets .btn').forEach(b => b.onclick = () => { const p = PRE[b.dataset.p][1]; fail.segs.clear(); fail.nodes.clear(); (p.segs || []).forEach(s => fail.segs.add(s)); (p.nodes || []).forEach(n => fail.nodes.add(n)); sim(); });
+sim();
+
+// ---------- equipos / HA / riesgos ----------
+const HW = (t, u) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+table('#tEq', ['Capa','Equipo Huawei','Función','Datos clave','Cantidad (fase 1)','Lab GNS3'], [
+  ['Core', HW('NetEngine 8000 X16 / X8', 'https://carrier.huawei.com/en/products/fixed-network/data-communication/router/NetEngine-8000-Series-Router/NetEngine-8000-X-series'), 'Router de los 10 nodos core', 'Hasta 692,6 Tbit/s (X16); 400GE/100GE; control 1:1, fuentes y ventiladores N+1', '11 (2 en Lima)', 'Cisco 7200'],
+  ['Borde Internet', 'NetEngine 8000 X8', 'Gateways de Lurín y Máncora (eBGP)', 'Mismas funciones que el core', '2', 'Cisco 7200'],
+  ['Agregación', HW('NetEngine 8000 M14', 'https://carrier.huawei.com/en/products/fixed-network/data-communication/router/NetEngine-8000-Series-Router/NetEngine-8000-M-Series'), 'Par de routers por capital de región', '5U; SRv6, FlexE; control y fuentes redundantes', '44', 'Cisco 7200'],
+  ['Distribución', 'NetEngine 8000 M8 / M4', 'Capital de provincia', '3U / 2U; 10GE a 100GE', '180', 'Cisco 7200'],
+  ['Conexión', HW('ATN 910D', 'https://carrier.huawei.com/en/products/fixed-network/data-communication/router/atn'), 'Localidades y clientes', '1U; FE a 100GE; fuentes redundantes', 'Según demanda', 'VPCS'],
+  ['Transporte óptico', HW('OptiX OSN 9800', 'https://e.huawei.com/sa/products/optical-transmission/osn-9800'), 'DWDM de los anillos; lambda exprés', 'Hasta 800G por canal; protección óptica 1+1', '10 sitios + amplificadores', '—'],
+  ['Seguridad', HW('HiSecEngine USG6700F', 'https://e.huawei.com/sa/products/security/usg6600f'), 'Firewall y anti-DDoS en las salidas a Internet', 'IPS, antivirus, VPN IPsec/SSL', '2', '—'],
+  ['Gestión', HW('iMaster NCE-IP', 'https://e.huawei.com/en/products/network-analysis/imaster-nce-ip'), 'NOC Lima + réplica en Arequipa', 'Mapa GIS, cálculo de rutas, alarmas', '1 + réplica', '—']]);
+table('#tHa', ['Capa','Redundancia','Recuperación'], [
+  ['Equipo','Control 1:1, conmutación 7+1, fuentes y ventiladores N+1, ISSU y NSR','Sin corte'],
+  ['Enlace','6 anillos; enlaces dobles LIM–TRU, LIM–HYO y AQP–CUZ; protección óptica 1+1; tramos compartidos declarados como SRLG','< 50 ms'],
+  ['Red','IS-IS + TI-LFA + BFD (3 × 10 ms); distribución → 2 agregaciones → 2 core; 2 route reflectors; BGP PIC','< 50 ms'],
+  ['Sitio','2 routers por agregación; 2 sedes core en Lima; NOC alterno en Arequipa; baterías 8 h + grupo electrógeno','Segundos'],
+  ['Internet','Lurín (costo 1) y Máncora (costo 10) en 2 nodos core distintos; local-preference 200/100 y AS-path prepend','Convergencia BGP']]);
+table('#tRisk', ['Tipo','Problema','Solución'], [
+  ['Geográfico','Altitud de hasta 4 400 m','Shelters con aislamiento y calefacción; equipos certificados para altura'],
+  ['Geográfico','Huaicos y El Niño en la costa norte','Ruta de sierra por Huaraz y lambda exprés; cuadrillas con repuestos en Trujillo, Huancayo y Cusco'],
+  ['Geográfico','Sismos','Racks antisísmicos; 2 sedes core en Lima; NOC alterno en Arequipa'],
+  ['Geográfico','Amazonía sin carreteras (Pucallpa, Puerto Maldonado)','Fibra subfluvial o aérea; respaldo satelital LEO y microondas'],
+  ['Geográfico','Rayos y energía inestable','Pararrayos, SPD, malla de tierra; solar + baterías 8 h + grupo electrógeno'],
+  ['Social','Robo y vandalismo de fibra','Monitoreo OTDR 24/7 en el NCE; programa comunitario «Guardianes de la Fibra»'],
+  ['Social','Conflictos sociales','Diálogo previo, mano de obra local y beneficio visible (wifi en plazas)'],
+  ['Social','Brecha digital rural','Modelo mayorista de acceso abierto; REDNACE para escuelas y postas'],
+  ['Social','Idioma y alfabetización digital','Atención en quechua y aymara; alianzas con universidades']]);
+
+// ---------- GNS3 ----------
+table('#tLab', ['Hostname','Ciudad','Rol','Loopback','Interfaces (IP → vecino)'], D.lab.map(n => [`<b>${n.host}</b>`, esc(n.city), n.role, `<span class="mono">${n.lo}</span>`,
+  '<span class="mono">' + n.ifs.map(i => `${i.if} ${i.ip} → ${esc(i.peer)}`).join('<br>') + '</span>']));
+
+// ---------- versiones / errores ----------
+table('#tChg', ['Versión','Qué cambió','Por qué'], [
+  ['v1','Core de 10 nodos con Moyobamba e Ica; 6 anillos; una salida a Internet (Lurín)','Primer avance'],
+  ['v2','Entran Piura y Tarapoto; enlaces dobles LIM–TRU, LIM–HYO, AQP–CUZ; ruta Tarapoto–Huánuco–Huancayo; Internet por Lurín (costo 1) y Máncora (costo 10); distribución a 2 agregaciones','Observaciones del docente en la pizarra'],
+  ['v3 (este sitio)','Cada enlace lógico tiene ruta física; SRLG calculados; TRU–CAJ por Huamachuco–Cajabamba; AQP–PUN por la carretera Binacional; 180 distribuciones oficiales del Anexo; direccionamiento por número del Anexo','«Lo lógico debe coincidir con lo físico»']]);
+table('#tErr', ['Error','Corrección'], [
+  ['Los dos enlaces que llegaban a Puno (AQP–PUN y CUZ–PUN) compartían el tramo Juliaca–Puno: un solo corte aislaba Puno','AQP–PUN va por Moquegua y la carretera Binacional (Ilave)'],
+  ['TRU–CAJ compartía Trujillo–Ciudad de Dios con TRU–CIX','TRU–CAJ va por la sierra: Otuzco–Huamachuco–Cajabamba'],
+  ['La lambda exprés Lima–Chiclayo y los enlaces costeros usan la misma fibra','Declarados como SRLG; TI-LFA no los usa como respaldo mutuo'],
+  ['Diagrama «físico» sin rutas: no se podía comprobar la diversidad','Mapa y tabla con la ruta real de cada enlace'],
+  ['Distribución con doble subida al mismo sitio','2 subidas a 2 capitales regionales distintas (Anexo 1.4.3)'],
+  ['Una sola salida a Internet (punto único de falla)','Segunda salida por Máncora, costo 10'],
+  ['GNS3: «Permission denied» al abrir el .gns3 desde el ZIP','Proyecto portable: File → Import portable project'],
+  ['GNS3: SVG inválido en los dibujos (símbolo «<->») y project_id repetido','Texto validado como XML y UUID nuevo por proyecto'],
+  ['BGP: la red podía dar tránsito entre upstreams','Prefix-list de salida: solo se anuncia el agregado propio'],
+  ['Direcciones del lab sin regla (no coincidían con el diseño)','Lab regenerado con las reglas del plan (Cañete = N.° 130 → 10.255.16.130)']]);
+
+// ---------- descargas ----------
+table('#tDl', ['Archivo','Contenido'], [
+  ['descargas/Informe_RNP_Avance1.docx','Informe técnico en Word (APA, figuras y tablas numeradas)'],
+  ['descargas/RNP_Avance1.pptx','Presentación de 6 diapositivas'],
+  ['descargas/RNP_Avance1.gns3project','Proyecto GNS3 portable (Import portable project)'],
+  ['descargas/RNP_Avance1_GNS3.zip','Proyecto GNS3 en carpeta'],
+  ['descargas/comandos_RNP_Avance1.txt','Configuración de los 16 routers y la PC'],
+  ['assets/img/','Figuras: topología física, pizarra, anillos, HLD, LLD y H.A.'],
+  ['data/','Datos abiertos del diseño (JSON y CSV)']].map(([f, c]) => [`<a href="${f}">${f}</a>`, c]));
+$('#srcs').innerHTML = [
+  ['Anexo N.° 1: Especificaciones técnicas de la RNP (material del curso)', ''],
+  ['Submarine Networks: estaciones de cables submarinos en Perú (Lurín y Máncora)', 'https://www.submarinenetworks.com/en/stations/south-america/peru'],
+  ['INEI: hogares con Internet, I trimestre 2026', 'https://www.gob.pe/institucion/inei/noticias/1412359'],
+  ['DPL News: la Red Dorsal Nacional de Fibra Óptica', 'https://dplnews.com/peru-mtc-ejecuta-acciones-para-mejorar-y-fortalecer-la-red-dorsal-nacional-de-fibra-optica/'],
+  ['Huawei: NetEngine 8000, ATN, OSN 9800, USG6700F, iMaster NCE-IP', 'https://carrier.huawei.com/en/products/fixed-network/data-communication/router/NetEngine-8000-Series-Router/NetEngine-8000-X-series'],
+  ['Límites y capitales de provincia: INEI/IDEP vía juaneladio/peru-geojson (MPL-2.0)', 'https://github.com/juaneladio/peru-geojson']]
+  .map(([t, u]) => `<li>${u ? `<a href="${u}" target="_blank" rel="noopener">${t}</a>` : t}</li>`).join('');
+</script>
+</body>
+</html>
